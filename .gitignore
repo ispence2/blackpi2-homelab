@@ -1,0 +1,15 @@
+# Secrets
+.env
+*.env
+!.env.example
+
+# Container data never belongs in git
+data/
+**/data/
+*.bak*
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

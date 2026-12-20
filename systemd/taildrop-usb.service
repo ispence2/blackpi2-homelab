@@ -1,0 +1,16 @@
+[Unit]
+Description=Receive Tailscale Taildrop files onto the USB drive
+After=tailscaled.service mnt-usbdata.mount
+Wants=tailscaled.service
+RequiresMountsFor=/mnt/usbdata
+
+[Service]
+Type=simple
+User=<USER>
+Group=<USER>
+ExecStart=/usr/bin/tailscale file get --loop --conflict=rename /mnt/usbdata/files/taildrop/
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
