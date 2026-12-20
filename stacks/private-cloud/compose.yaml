@@ -1,5 +1,7 @@
 name: private-cloud
 
+# Vaultwarden, Jellyfin, Immich (4 containers). Every port binds to 127.0.0.1; Tailscale Serve adds HTTPS.
+
 services:
   vaultwarden:
     image: vaultwarden/server:latest
@@ -8,39 +10,10 @@ services:
     ports:
       - "127.0.0.1:8222:80"
     environment:
-      DOMAIN: "${VAULTWARDEN_DOMAIN:-https://pi.example.ts.net:8223}"
+      DOMAIN: "${VAULTWARDEN_DOMAIN:-https://your-pi.your-tailnet.ts.net:8223}"
       SIGNUPS_ALLOWED: "${VAULTWARDEN_SIGNUPS_ALLOWED:-false}"
     volumes:
       - ${USB_ROOT:-/mnt/usbdata}/vaultwarden:/data
-
-  filebrowser:
-    image: filebrowser/filebrowser:latest
-    container_name: filebrowser
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8085:80"
-    volumes:
-      - ${USB_ROOT:-/mnt/usbdata}/files:/srv/usb-files
-      - ${USB_ROOT:-/mnt/usbdata}/media:/srv/media
-      - ${NOTES_DIR:-/home/pi/notes}:/srv/notes:ro
-      - ${USB_ROOT:-/mnt/usbdata}/filebrowser:/database
-      - ${USB_ROOT:-/mnt/usbdata}/filebrowser/settings.json:/config/settings.json
-
-  syncthing:
-    image: lscr.io/linuxserver/syncthing:latest
-    container_name: syncthing
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8384:8384"
-      - "22000:22000/tcp"
-      - "22000:22000/udp"
-    environment:
-      PUID: "${PUID:-1000}"
-      PGID: "${PGID:-1000}"
-      TZ: ${TZ:-Etc/UTC}
-    volumes:
-      - ${USB_ROOT:-/mnt/usbdata}/syncthing/config:/config
-      - ${USB_ROOT:-/mnt/usbdata}/syncthing/sync:/data1
 
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:latest
@@ -113,6 +86,8 @@ services:
     volumes:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
     shm_size: 128mb
+    # Low-RAM tuning for a Pi 5 (keeps Immich's config_file + vchord preload); cut idle RAM vs 512 MB shared_buffers
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "shared_buffers=128MB", "-c", "work_mem=4MB", "-c", "maintenance_work_mem=64MB", "-c", "max_connections=40"]
     restart: unless-stopped
     healthcheck:
       disable: false

@@ -8,7 +8,7 @@ Goal: keep one useful local model **always ready** for an AI agent and a file-so
 
 ```ini
 [Service]
-Environment="OLLAMA_HOST=0.0.0.0:11434"
+Environment="OLLAMA_HOST=127.0.0.1:11434"
 Environment="OLLAMA_MAX_LOADED_MODELS=1"
 Environment="OLLAMA_NUM_PARALLEL=1"
 Environment="OLLAMA_FLASH_ATTENTION=1"
@@ -24,6 +24,7 @@ Client-side options used by every caller (Gabriel and Maid Bot):
 
 | Setting | Why |
 | --- | --- |
+| `OLLAMA_HOST=127.0.0.1:11434` | No login on the Ollama API, so it listens on localhost only; Gabriel and Maid Bot run on the host. |
 | `OLLAMA_KEEP_ALIVE=-1` | The model never unloads, so there is no long cold load before an answer. |
 | `OLLAMA_MAX_LOADED_MODELS=1` | Only one model can occupy RAM; no surprise second copy. |
 | `OLLAMA_NUM_PARALLEL=1` | One request at a time keeps the KV cache small and predictable. |
@@ -44,7 +45,7 @@ With every core busy, inference threads compete with Docker, Tailscale, and the 
 
 ## Model pruning
 
-Larger and duplicate models (a 7B general model, a 3B coder model, and an extra 3B variant) were removed. One general 3B chat model plus a tiny embedding model fits the use case and cut swap use from about 1.6 GiB to about 1.1-1.3 GiB while keeping the model resident full time.
+Larger and duplicate models (a 7B general model, a 3B coder model, and an extra 3B variant) were removed. One general 3B chat model fits the use case (the small embedding model was removed later once Open WebUI was retired) and cut swap use from about 1.6 GiB to about 1.1-1.3 GiB while keeping the model resident full time.
 
 ## Verify
 

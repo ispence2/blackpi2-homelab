@@ -1,0 +1,10 @@
+[Unit]
+Description=Homelab nightly backup (Vaultwarden, Immich DB, Gabriel) to SD card
+After=docker.service mnt-usbdata.mount
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/<USER>/homelab/scripts/nightly_backup.sh
+Nice=10
+IOSchedulingClass=idle

@@ -1,5 +1,5 @@
 [Unit]
-Description=Bring up Dockge and the homelab stacks on boot (USB-aware)
+Description=Bring up the homelab stacks on boot (USB-aware)
 After=docker.service network-online.target mnt-usbdata.mount
 Wants=network-online.target mnt-usbdata.mount
 Requires=docker.service
@@ -9,10 +9,9 @@ Type=oneshot
 RemainAfterExit=yes
 User=<USER>
 Group=<USER>
-ExecStart=/usr/bin/docker compose --project-directory /home/<USER>/homelab/stacks/dockge -f /home/<USER>/homelab/stacks/dockge/compose.yaml up -d --no-recreate
-ExecStart=/usr/bin/docker compose --project-directory /home/<USER>/homelab/stacks/core -f /home/<USER>/homelab/stacks/core/compose.yaml up -d --no-recreate
+ExecStart=/usr/bin/docker compose --project-directory /home/<USER>/homelab/stacks/core -f /home/<USER>/homelab/stacks/core/compose.yaml up -d --no-recreate --remove-orphans
 # Only start the USB-backed stack when the drive is really mounted; the Pi still boots cleanly without it.
-ExecStart=/bin/sh -c 'if [ -d /mnt/usbdata/vaultwarden ]; then /usr/bin/docker compose --project-directory /home/<USER>/homelab/stacks/private-cloud -f /home/<USER>/homelab/stacks/private-cloud/compose.yaml up -d --no-recreate; else echo "USB drive not mounted at /mnt/usbdata; skipping private-cloud"; fi'
+ExecStart=/bin/sh -c 'if [ -d /mnt/usbdata/vaultwarden ]; then /usr/bin/docker compose --project-directory /home/<USER>/homelab/stacks/private-cloud -f /home/<USER>/homelab/stacks/private-cloud/compose.yaml up -d --no-recreate --remove-orphans; else echo "USB drive not mounted at /mnt/usbdata; skipping private-cloud"; fi'
 TimeoutStartSec=600
 
 [Install]

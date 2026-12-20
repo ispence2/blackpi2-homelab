@@ -1,67 +1,28 @@
 name: core
 
+# Home Assistant + AdGuard Home. Web UIs are published only to the tailnet by Tailscale Serve.
 services:
-  open-webui:
-    image: ghcr.io/open-webui/open-webui:main
-    container_name: open-webui
-    restart: unless-stopped
-    ports:
-      - "3000:8080"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    environment:
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
-    volumes:
-      - ${HOMELAB_DIR:-/home/pi/homelab}/data/open-webui:/app/backend/data
-
   homeassistant:
     image: ghcr.io/home-assistant/home-assistant:stable
     container_name: homeassistant
     restart: unless-stopped
-    network_mode: host
+    network_mode: host            # LAN access to :8123 is blocked by UFW; use Tailscale Serve :8124
     environment:
       - TZ=${TZ:-Etc/UTC}
     volumes:
       - ${HOMELAB_DIR:-/home/pi/homelab}/data/homeassistant:/config
-
-  homepage:
-    image: ghcr.io/gethomepage/homepage:latest
-    container_name: homepage
-    restart: unless-stopped
-    ports:
-      - "80:3000"
-    environment:
-      - HOMEPAGE_ALLOWED_HOSTS=*
-    volumes:
-      - ${HOMELAB_DIR:-/home/pi/homelab}/data/homepage/config:/app/config
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Host D-Bus so HA's Bluetooth integration can talk to BlueZ
+      # (without it HA logs "Failed to force stop scanner" every few minutes)
+      - /run/dbus:/run/dbus:ro
 
   adguardhome:
     image: adguard/adguardhome:latest
     container_name: adguardhome
     restart: unless-stopped
     ports:
-      - "53:53/tcp"
+      - "53:53/tcp"                 # DNS stays open to the home LAN and the tailnet
       - "53:53/udp"
-      - "8083:8083/tcp"
+      - "127.0.0.1:8083:8083/tcp"   # admin UI: localhost only (Tailscale Serve :8084)
     volumes:
       - ${HOMELAB_DIR:-/home/pi/homelab}/data/adguard/work:/opt/adguardhome/work
       - ${HOMELAB_DIR:-/home/pi/homelab}/data/adguard/conf:/opt/adguardhome/conf
-
-  uptime-kuma:
-    image: louislam/uptime-kuma:2
-    container_name: uptime-kuma
-    restart: unless-stopped
-    ports:
-      - "3001:3001"
-    volumes:
-      - ${HOMELAB_DIR:-/home/pi/homelab}/data/uptime-kuma:/app/data
-
-  searxng:
-    image: searxng/searxng:latest
-    container_name: searxng
-    restart: unless-stopped
-    environment:
-      - TZ=${TZ:-Etc/UTC}
-    volumes:
-      - ${HOMELAB_DIR:-/home/pi/homelab}/data/searxng:/etc/searxng:rw
