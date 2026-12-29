@@ -6,11 +6,11 @@ What this Pi runs with after the December 2026 hardening pass, and how to reprod
 
 | Service | Listens on | Reached from |
 | --- | --- | --- |
-| Ollama API (no auth) | `127.0.0.1:11434` | Host only (Gabriel, Maid Bot) |
+| Ollama API (no auth) | `127.0.0.1:11434` | Host only (Gracie, Maid Bot) |
 | AdGuard Home admin | `127.0.0.1:8083` | `https://your-pi.your-tailnet.ts.net:8084` |
 | AdGuard Home DNS | `0.0.0.0:53` tcp/udp | Home LAN + tailnet |
 | Home Assistant | host network `:8123` (LAN blocked by UFW) | `https://your-pi.your-tailnet.ts.net:8124` |
-| Immich / Jellyfin / Vaultwarden / Gabriel | `127.0.0.1` | Tailscale Serve HTTPS |
+| Immich / Jellyfin / Vaultwarden / Gracie | `127.0.0.1` | Tailscale Serve HTTPS |
 
 Ollama: set `Environment="OLLAMA_HOST=127.0.0.1:11434"` in `/etc/systemd/system/ollama.service.d/override.conf`, then `sudo systemctl daemon-reload && sudo systemctl restart ollama` and check `ss -tuln | grep 11434`.
 
@@ -60,14 +60,14 @@ Each night writes `~/homelab/backups/nightly/YYYY-MM-DD/` (folder `700`, files `
 
 - `vaultwarden.tar.gz` + `vaultwarden-db.sqlite3.gz` (online SQLite snapshot)
 - `immich-postgres.sql.gz` (`pg_dumpall`)
-- `gabriel.db.gz` (online SQLite snapshot)
+- `gracie.db.gz` (online SQLite snapshot; the old `gabriel.db.gz` name is kept only if a legacy `gabriel.db` file is still present)
 
 Folders older than 7 days are pruned. For real disaster recovery, also copy these off the Pi now and then.
 
 ## 5. File permissions
 
 ```bash
-chmod 600 ~/homelab/gabriel/gabriel.db*
+chmod 600 ~/homelab/gracie/gracie.db*
 sudo chmod 600 ~/homelab/data/homeassistant/secrets.yaml
 ```
 

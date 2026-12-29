@@ -1,5 +1,5 @@
 [Unit]
-Description=Homelab nightly backup (Vaultwarden, Immich DB, Gabriel) to SD card
+Description=Homelab nightly backup (Vaultwarden, Immich DB, Gracie) to SD card
 After=docker.service mnt-usbdata.mount
 Wants=docker.service
 
